@@ -2,6 +2,16 @@
 
 Diagnóstico K-line sin conexión para Discovery 2 Td5 con ESP32 y TJA1021: ECU del motor, SLABS, BCU y sensor inercial opcional.
 
+[![Invítame a un café con PayPal](https://img.shields.io/badge/Inv%C3%ADtame%20a%20un%20caf%C3%A9-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/VittorioColao)
+
+## Capturas de pantalla
+
+<p align="center"><img src="screenshots/landscape-ecu.png" alt="Vista horizontal: cuentarrevoluciones, velocímetro y recuadros del motor" width="760"></p>
+
+<p align="center"><img src="screenshots/connect.png" alt="Pestaña Conectar" width="160"> <img src="screenshots/gauges-ecu.png" alt="Indicadores del motor" width="160"> <img src="screenshots/faults.png" alt="Pestaña Averías" width="160"> <img src="screenshots/diagnostics.png" alt="Pestaña Diagnóstico" width="160"> <img src="screenshots/attitude.png" alt="Pestaña Inclinación" width="160"></p>
+
+<p align="center"><sub>Capturas hechas con datos simulados, no en un vehículo real.</sub></p>
+
 ## Inicio
 
 Instale PlatformIO y configure una contraseña WiFi personal en `src/config.h`. Compile con `pio run` y cargue por USB con `pio run --target upload`. Conéctese a **D2LENS** y abra **http://192.168.4.1**. Cambie la contraseña distribuida **change-me-d2lens** antes del uso.
@@ -26,7 +36,7 @@ Genere traducciones con `python3 tools/generate_i18n.py`. Compruebe con `bash te
 
 ## Algoritmo seed-to-key BCU
 
-D2Lens incluye el algoritmo seed-to-key BCU identificado por **Vittorio Colao**. Está **actualmente en fase de pruebas**. Calcular la clave no confirma el acceso: la BCU debe devolver una respuesta `67 02` válida. La [descripción detallada](BCU_SEED_KEY.es.md) explica constantes, rotaciones, casos especiales, orden de bytes y ejemplos.
+D2Lens incluye el algoritmo seed-to-key BCU, **actualmente en fase de pruebas**. Calcular la clave no confirma el acceso: la BCU debe devolver una respuesta `67 02` válida. La [descripción detallada](BCU_SEED_KEY.es.md) explica constantes, rotaciones, casos especiales, orden de bytes y ejemplos.
 
 ## Proyecto de hardware
 

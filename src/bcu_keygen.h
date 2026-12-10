@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // BCU Valeo 16-bit seed-to-key model for SecurityAccess (service 0x27).
-// Algorithm identified by Vittorio Colao. Currently under testing.
+// Algorithm currently under testing.
 // Detailed description: docs/BCU_SEED_KEY.md.
 // This header is part of the diagnostic firmware.
 //

@@ -2,6 +2,16 @@
 
 Offline-K-Line-Diagnose für Discovery 2 Td5 mit ESP32 und TJA1021: Motor-ECU, SLABS, BCU und optionaler Neigungssensor.
 
+[![Spendier mir einen Kaffee mit PayPal](https://img.shields.io/badge/Spendier%20mir%20einen%20Kaffee-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/VittorioColao)
+
+## Bildschirmfotos
+
+<p align="center"><img src="screenshots/landscape-ecu.png" alt="Querformat: Drehzahlmesser, Tachometer und Motorkacheln" width="760"></p>
+
+<p align="center"><img src="screenshots/connect.png" alt="Tab Verbinden" width="160"> <img src="screenshots/gauges-ecu.png" alt="Motoranzeigen" width="160"> <img src="screenshots/faults.png" alt="Tab Fehler" width="160"> <img src="screenshots/diagnostics.png" alt="Tab Diagnose" width="160"> <img src="screenshots/attitude.png" alt="Tab Neigung" width="160"></p>
+
+<p align="center"><sub>Mit simulierten Daten aufgenommen, nicht an einem echten Fahrzeug.</sub></p>
+
 ## Start
 
 PlatformIO installieren und ein eigenes WLAN-Passwort in `src/config.h` einstellen. Mit `pio run` kompilieren, mit `pio run --target upload` per USB übertragen. Mit **D2LENS** verbinden und **http://192.168.4.1** öffnen. Das mitgelieferte Passwort **change-me-d2lens** vor Verwendung ändern.
@@ -26,7 +36,7 @@ Das Register Verbinden ist immer verfügbar (Steuergerät, Trennen, Entwicklermo
 
 ## BCU-Seed-to-Key-Algorithmus
 
-D2Lens enthält den von **Vittorio Colao** identifizierten BCU-Seed-to-Key-Algorithmus. Er befindet sich **derzeit in der Testphase**. Die Schlüsselberechnung bestätigt keinen Zugang: Die BCU muss eine gültige Antwort `67 02` liefern. Die [ausführliche Beschreibung](BCU_SEED_KEY.de.md) erläutert Konstanten, Rotationen, Sonderfälle, Byte-Reihenfolge und Beispiele.
+D2Lens enthält den BCU-Seed-to-Key-Algorithmus, der sich **derzeit in der Testphase** befindet. Die Schlüsselberechnung bestätigt keinen Zugang: Die BCU muss eine gültige Antwort `67 02` liefern. Die [ausführliche Beschreibung](BCU_SEED_KEY.de.md) erläutert Konstanten, Rotationen, Sonderfälle, Byte-Reihenfolge und Beispiele.
 
 ## Hardwareprojekt
 

@@ -2,6 +2,16 @@
 
 Diagnostic K-line hors ligne pour Discovery 2 Td5, avec ESP32 et TJA1021 : ECU moteur, SLABS, BCU et capteur inertiel optionnel.
 
+[![Offrez-moi un café avec PayPal](https://img.shields.io/badge/Offrez-moi%20un%20caf%C3%A9-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/VittorioColao)
+
+## Captures d'écran
+
+<p align="center"><img src="screenshots/landscape-ecu.png" alt="Vue paysage : compte-tours, compteur de vitesse et tuiles moteur" width="760"></p>
+
+<p align="center"><img src="screenshots/connect.png" alt="Onglet Connexion" width="160"> <img src="screenshots/gauges-ecu.png" alt="Instruments moteur" width="160"> <img src="screenshots/faults.png" alt="Onglet Défauts" width="160"> <img src="screenshots/diagnostics.png" alt="Onglet Diagnostic" width="160"> <img src="screenshots/attitude.png" alt="Onglet Assiette" width="160"></p>
+
+<p align="center"><sub>Captures réalisées avec des données simulées, pas sur un véhicule réel.</sub></p>
+
 ## Démarrage
 
 Installer PlatformIO et définir un mot de passe WiFi personnel dans `src/config.h`. Compiler avec `pio run`, puis charger par USB avec `pio run --target upload`. Rejoindre **D2LENS** et ouvrir **http://192.168.4.1**. Le mot de passe distribué est **change-me-d2lens** : le remplacer avant utilisation.
@@ -26,7 +36,7 @@ Régénérer les traductions avec `python3 tools/generate_i18n.py`. Vérifier av
 
 ## Algorithme seed-to-key BCU
 
-D2Lens inclut l’algorithme seed-to-key BCU identifié par **Vittorio Colao**. Il est **en cours de test**. Le calcul de la clé ne confirme pas l’accès : la BCU doit renvoyer une réponse `67 02` valide. La [description détaillée](BCU_SEED_KEY.fr.md) présente les constantes, rotations, cas particuliers, ordre des octets et exemples.
+D2Lens inclut l’algorithme seed-to-key BCU, **actuellement en cours de test**. Le calcul de la clé ne confirme pas l’accès : la BCU doit renvoyer une réponse `67 02` valide. La [description détaillée](BCU_SEED_KEY.fr.md) présente les constantes, rotations, cas particuliers, ordre des octets et exemples.
 
 ## Projet matériel
 

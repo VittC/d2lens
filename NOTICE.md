@@ -2,7 +2,7 @@
 
 Original D2Lens code is distributed under GNU GPL version 3 only. Copyright D2Lens contributors. The full license is in `LICENSE`.
 
-The BCU seed-to-key algorithm was identified by **Vittorio Colao** and is currently under testing. See [the algorithm documentation](docs/BCU_SEED_KEY.md).
+The BCU seed-to-key algorithm is currently under testing. See [the algorithm documentation](docs/BCU_SEED_KEY.md).
 
 The following acknowledgements from the source project are retained:
 

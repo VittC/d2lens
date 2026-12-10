@@ -2,7 +2,7 @@
 
 [English](BCU_SEED_KEY.md) · [Italiano](BCU_SEED_KEY.it.md) · [Français](BCU_SEED_KEY.fr.md) · [Deutsch](BCU_SEED_KEY.de.md) · [Español](BCU_SEED_KEY.es.md)
 
-**Identifizierung: Vittorio Colao. Status: derzeit in der Testphase.** D2Lens enthält einen deterministischen Algorithmus, der für SecurityAccess (Dienst `0x27`) aus einem 16-Bit-BCU-Seed einen 16-Bit-Schlüssel berechnet. Dieses Dokument beschreibt die Implementierung; eine Validierung für alle BCU-Varianten wird nicht behauptet.
+**Status: derzeit in der Testphase.** D2Lens enthält einen deterministischen Algorithmus, der für SecurityAccess (Dienst `0x27`) aus einem 16-Bit-BCU-Seed einen 16-Bit-Schlüssel berechnet. Dieses Dokument beschreibt die Implementierung; eine Validierung für alle BCU-Varianten wird nicht behauptet.
 
 ## Protokoll und Implementierung
 

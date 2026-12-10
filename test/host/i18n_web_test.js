@@ -53,7 +53,7 @@ const formats=/%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?(?:hh|ll|[hljztL])?[diuoxXfFeEgGc
    assert(catalogs[language][field.group],language+': missing group translation '+field.id);
    assert(w.document.querySelector('#bcuSettingsCatalog').textContent.includes(catalogs[language][field.label]));
   }
-  const testing='BCU seed-to-key algorithm identified by Vittorio Colao. Currently under testing; access is confirmed only by a valid BCU response.';
+  const testing='The BCU seed-to-key algorithm is currently under testing; access is confirmed only by a valid BCU response.';
   assert(w.document.body.textContent.includes(catalogs[language][testing]));
   assert.equal(w.document.querySelectorAll('#bcuActGrid button').length,31);
   assert(w.document.querySelector('#bcuSettingsCatalog').textContent.includes(catalogs[language]['LED FLASH']));

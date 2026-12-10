@@ -361,7 +361,7 @@ pre{background:#0a0b0b;border:1px solid var(--bd);border-radius:12px;padding:10p
       <div id="bcuGcat">
         <section>
           <h2>BCU settings catalog</h2>
-          <p class="hint">BCU seed-to-key algorithm identified by Vittorio Colao. Currently under testing; access is confirmed only by a valid BCU response.</p>
+          <p class="hint">The BCU seed-to-key algorithm is currently under testing; access is confirmed only by a valid BCU response.</p>
           <div class="c">
             <p class="hint">Configuration topics grouped by function. Byte mappings are still being verified; current values and configuration writes are unavailable.</p>
             <div id="bcuSettingsCatalog" class="hint">Loading catalog…</div>

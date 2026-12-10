@@ -6,6 +6,16 @@ Offline K-line diagnostics for the Land Rover Discovery 2 Td5, using an ESP32-WR
 
 **Languages:** English · [Italiano](docs/README.it.md) · [Français](docs/README.fr.md) · [Deutsch](docs/README.de.md) · [Español](docs/README.es.md).
 
+[![Buy me a coffee via PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/VittorioColao)
+
+## Screenshots
+
+<p align="center"><img src="docs/screenshots/landscape-ecu.png" alt="Landscape view: rev counter, speedometer and engine tiles" width="760"></p>
+
+<p align="center"><img src="docs/screenshots/connect.png" alt="Connect tab" width="160"> <img src="docs/screenshots/gauges-ecu.png" alt="Engine gauges" width="160"> <img src="docs/screenshots/faults.png" alt="Faults tab" width="160"> <img src="docs/screenshots/diagnostics.png" alt="Diagnostics tab" width="160"> <img src="docs/screenshots/attitude.png" alt="Attitude tab" width="160"></p>
+
+<p align="center"><sub>Screenshots taken with simulated data, not from a real vehicle.</sub></p>
+
 ## Features
 
 - Engine ECU: live values, identification, fault reading/clearing, SecurityAccess and actuator routines.
@@ -87,7 +97,7 @@ Original D2Lens code is licensed under **GPL-3.0-only**; see [LICENSE](LICENSE).
 
 ## BCU seed-to-key algorithm
 
-D2Lens includes the BCU seed-to-key algorithm identified by **Vittorio Colao**. It is **currently under testing**. Computing a key does not confirm access: the BCU must return a valid `67 02` response. See the [detailed algorithm description](docs/BCU_SEED_KEY.md), including constants, rotations, special cases, byte order and worked examples.
+D2Lens includes the BCU seed-to-key algorithm, which is **currently under testing**. Computing a key does not confirm access: the BCU must return a valid `67 02` response. See the [detailed algorithm description](docs/BCU_SEED_KEY.md), including constants, rotations, special cases, byte order and worked examples.
 
 ## Hardware project
 
