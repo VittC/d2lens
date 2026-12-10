@@ -6,6 +6,8 @@ Offline K-line diagnostics for the Land Rover Discovery 2 Td5, using an ESP32-WR
 
 **Languages:** English · [Italiano](docs/README.it.md) · [Français](docs/README.fr.md) · [Deutsch](docs/README.de.md) · [Español](docs/README.es.md).
 
+A hobby project with no intention of making money from it, shared in the hope it is useful to the community. If you really want to, you can buy me a coffee:
+
 [![Buy me a coffee via PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/VittorioColao)
 
 ## Screenshots
@@ -13,8 +15,6 @@ Offline K-line diagnostics for the Land Rover Discovery 2 Td5, using an ESP32-WR
 <p align="center"><img src="docs/screenshots/landscape-ecu.png" alt="Landscape view: rev counter, speedometer and engine tiles" width="760"></p>
 
 <p align="center"><img src="docs/screenshots/connect.png" alt="Connect tab" width="160"> <img src="docs/screenshots/gauges-ecu.png" alt="Engine gauges" width="160"> <img src="docs/screenshots/faults.png" alt="Faults tab" width="160"> <img src="docs/screenshots/diagnostics.png" alt="Diagnostics tab" width="160"> <img src="docs/screenshots/attitude.png" alt="Attitude tab" width="160"></p>
-
-<p align="center"><sub>Screenshots taken with simulated data, not from a real vehicle.</sub></p>
 
 ## Features
 
@@ -102,9 +102,3 @@ D2Lens includes the BCU seed-to-key algorithm, which is **currently under testin
 ## Hardware project
 
 The KiCad project is in [hardware/](hardware/). Hardware copyright: **2026 Vittorio Colao**. Its original **CERN-OHL-S-2.0** license is preserved in [hardware/LICENSE](hardware/LICENSE), separately from the firmware license. See [hardware/LEGGIMI.md](hardware/LEGGIMI.md) for the project documentation and the ESP32 footprint’s original CC-BY-SA-4.0 terms.
-
-## Support the project
-
-D2Lens is free and developed in spare time. If it helped you with your Discovery, you can buy me a coffee:
-
-[![Buy me a coffee via PayPal](https://img.shields.io/badge/Buy%20me%20a%20coffee-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/VittorioColao)

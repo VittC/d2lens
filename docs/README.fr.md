@@ -2,6 +2,8 @@
 
 Diagnostic K-line hors ligne pour Discovery 2 Td5, avec ESP32 et TJA1021 : ECU moteur, SLABS, BCU et capteur inertiel optionnel.
 
+Un projet de loisir, sans aucune intention d’en tirer profit, partagé dans l’espoir qu’il soit utile à la communauté. Si vous le souhaitez vraiment, vous pouvez m’offrir un café :
+
 [![Offrez-moi un café avec PayPal](https://img.shields.io/badge/Offrez-moi%20un%20caf%C3%A9-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/VittorioColao)
 
 ## Captures d'écran
@@ -9,8 +11,6 @@ Diagnostic K-line hors ligne pour Discovery 2 Td5, avec ESP32 et TJA1021 : ECU m
 <p align="center"><img src="screenshots/landscape-ecu.png" alt="Vue paysage : compte-tours, compteur de vitesse et tuiles moteur" width="760"></p>
 
 <p align="center"><img src="screenshots/connect.png" alt="Onglet Connexion" width="160"> <img src="screenshots/gauges-ecu.png" alt="Instruments moteur" width="160"> <img src="screenshots/faults.png" alt="Onglet Défauts" width="160"> <img src="screenshots/diagnostics.png" alt="Onglet Diagnostic" width="160"> <img src="screenshots/attitude.png" alt="Onglet Assiette" width="160"></p>
-
-<p align="center"><sub>Captures réalisées avec des données simulées, pas sur un véhicule réel.</sub></p>
 
 ## Démarrage
 
@@ -41,9 +41,3 @@ D2Lens inclut l’algorithme seed-to-key BCU, **actuellement en cours de test**.
 ## Projet matériel
 
 Le projet KiCad se trouve dans [hardware/](../hardware/). Copyright matériel : **2026 Vittorio Colao**. La licence originale **CERN-OHL-S-2.0** est conservée dans [hardware/LICENSE](../hardware/LICENSE), séparément de la licence du firmware. Voir [hardware/LEGGIMI.md](../hardware/LEGGIMI.md) pour la documentation et les conditions originales CC-BY-SA-4.0 de l’empreinte ESP32.
-
-## Soutenir le projet
-
-D2Lens est gratuit et développé sur le temps libre. S'il vous a aidé avec votre Discovery, vous pouvez m'offrir un café :
-
-[![Offrez-moi un café avec PayPal](https://img.shields.io/badge/Offrez-moi%20un%20caf%C3%A9-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/VittorioColao)

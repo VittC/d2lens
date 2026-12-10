@@ -2,6 +2,8 @@
 
 Diagnóstico K-line sin conexión para Discovery 2 Td5 con ESP32 y TJA1021: ECU del motor, SLABS, BCU y sensor inercial opcional.
 
+Un proyecto de aficionado, sin ninguna intención de ganar dinero, compartido con la esperanza de que sea útil para la comunidad. Si de verdad quieres, puedes invitarme a un café:
+
 [![Invítame a un café con PayPal](https://img.shields.io/badge/Inv%C3%ADtame%20a%20un%20caf%C3%A9-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/VittorioColao)
 
 ## Capturas de pantalla
@@ -9,8 +11,6 @@ Diagnóstico K-line sin conexión para Discovery 2 Td5 con ESP32 y TJA1021: ECU 
 <p align="center"><img src="screenshots/landscape-ecu.png" alt="Vista horizontal: cuentarrevoluciones, velocímetro y recuadros del motor" width="760"></p>
 
 <p align="center"><img src="screenshots/connect.png" alt="Pestaña Conectar" width="160"> <img src="screenshots/gauges-ecu.png" alt="Indicadores del motor" width="160"> <img src="screenshots/faults.png" alt="Pestaña Averías" width="160"> <img src="screenshots/diagnostics.png" alt="Pestaña Diagnóstico" width="160"> <img src="screenshots/attitude.png" alt="Pestaña Inclinación" width="160"></p>
-
-<p align="center"><sub>Capturas hechas con datos simulados, no en un vehículo real.</sub></p>
 
 ## Inicio
 
@@ -41,9 +41,3 @@ D2Lens incluye el algoritmo seed-to-key BCU, **actualmente en fase de pruebas**.
 ## Proyecto de hardware
 
 El proyecto KiCad está en [hardware/](../hardware/). Copyright del hardware: **2026 Vittorio Colao**. La licencia original **CERN-OHL-S-2.0** se conserva en [hardware/LICENSE](../hardware/LICENSE), separada de la licencia del firmware. Consulte [hardware/LEGGIMI.md](../hardware/LEGGIMI.md) para la documentación y las condiciones originales CC-BY-SA-4.0 de la huella ESP32.
-
-## Apoyar el proyecto
-
-D2Lens es gratuito y se desarrolla en el tiempo libre. Si te ha ayudado con tu Discovery, puedes invitarme a un café:
-
-[![Invítame a un café con PayPal](https://img.shields.io/badge/Inv%C3%ADtame%20a%20un%20caf%C3%A9-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/VittorioColao)

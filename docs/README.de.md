@@ -2,6 +2,8 @@
 
 Offline-K-Line-Diagnose für Discovery 2 Td5 mit ESP32 und TJA1021: Motor-ECU, SLABS, BCU und optionaler Neigungssensor.
 
+Ein Hobbyprojekt ohne jede Gewinnabsicht, geteilt in der Hoffnung, dass es der Gemeinschaft nützt. Wenn du magst, kannst du mir einen Kaffee spendieren:
+
 [![Spendier mir einen Kaffee mit PayPal](https://img.shields.io/badge/Spendier%20mir%20einen%20Kaffee-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/VittorioColao)
 
 ## Bildschirmfotos
@@ -9,8 +11,6 @@ Offline-K-Line-Diagnose für Discovery 2 Td5 mit ESP32 und TJA1021: Motor-ECU, S
 <p align="center"><img src="screenshots/landscape-ecu.png" alt="Querformat: Drehzahlmesser, Tachometer und Motorkacheln" width="760"></p>
 
 <p align="center"><img src="screenshots/connect.png" alt="Tab Verbinden" width="160"> <img src="screenshots/gauges-ecu.png" alt="Motoranzeigen" width="160"> <img src="screenshots/faults.png" alt="Tab Fehler" width="160"> <img src="screenshots/diagnostics.png" alt="Tab Diagnose" width="160"> <img src="screenshots/attitude.png" alt="Tab Neigung" width="160"></p>
-
-<p align="center"><sub>Mit simulierten Daten aufgenommen, nicht an einem echten Fahrzeug.</sub></p>
 
 ## Start
 
@@ -41,9 +41,3 @@ D2Lens enthält den BCU-Seed-to-Key-Algorithmus, der sich **derzeit in der Testp
 ## Hardwareprojekt
 
 Das KiCad-Projekt befindet sich in [hardware/](../hardware/). Hardware-Copyright: **2026 Vittorio Colao**. Die ursprüngliche Lizenz **CERN-OHL-S-2.0** bleibt in [hardware/LICENSE](../hardware/LICENSE) erhalten, unabhängig von der Firmware-Lizenz. [hardware/LEGGIMI.md](../hardware/LEGGIMI.md) enthält die Dokumentation und die ursprünglichen CC-BY-SA-4.0-Bedingungen des ESP32-Footprints.
-
-## Projekt unterstützen
-
-D2Lens ist kostenlos und entsteht in der Freizeit. Wenn es dir bei deinem Discovery geholfen hat, kannst du mir einen Kaffee spendieren:
-
-[![Spendier mir einen Kaffee mit PayPal](https://img.shields.io/badge/Spendier%20mir%20einen%20Kaffee-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/VittorioColao)

@@ -2,6 +2,8 @@
 
 Diagnostica K-line offline per Discovery 2 Td5 con ESP32 e TJA1021. Include ECU motore, SLABS, BCU e sensore inerziale opzionale.
 
+Un progetto hobbistico, senza alcuna pretesa di guadagno, che diffondo nella speranza che sia utile alla comunità. Se proprio vuoi, puoi offrirmi un caffè:
+
 [![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/VittorioColao)
 
 ## Schermate
@@ -9,8 +11,6 @@ Diagnostica K-line offline per Discovery 2 Td5 con ESP32 e TJA1021. Include ECU 
 <p align="center"><img src="screenshots/landscape-ecu.png" alt="Vista orizzontale: contagiri, tachimetro e riquadri motore" width="760"></p>
 
 <p align="center"><img src="screenshots/connect.png" alt="Scheda Connetti" width="160"> <img src="screenshots/gauges-ecu.png" alt="Strumenti motore" width="160"> <img src="screenshots/faults.png" alt="Scheda Guasti" width="160"> <img src="screenshots/diagnostics.png" alt="Scheda Diagnosi" width="160"> <img src="screenshots/attitude.png" alt="Scheda Assetto" width="160"></p>
-
-<p align="center"><sub>Schermate ottenute con dati simulati, non da un veicolo reale.</sub></p>
 
 ## Avvio
 
@@ -41,9 +41,3 @@ D2Lens include l’algoritmo seed-to-key BCU, **attualmente in fase di testing**
 ## Progetto hardware
 
 Il progetto KiCad è in [hardware/](../hardware/). Copyright hardware: **2026 Vittorio Colao**. La licenza originale **CERN-OHL-S-2.0** è conservata in [hardware/LICENSE](../hardware/LICENSE), separatamente dalla licenza del firmware. [hardware/LEGGIMI.md](../hardware/LEGGIMI.md) contiene la documentazione e l’indicazione della licenza originale CC-BY-SA-4.0 del footprint ESP32.
-
-## Sostieni il progetto
-
-D2Lens è gratuito e sviluppato nel tempo libero. Se ti è stato utile con la tua Discovery, puoi offrirmi un caffè:
-
-[![Offrimi un caffè con PayPal](https://img.shields.io/badge/Offrimi%20un%20caff%C3%A8-PayPal-00457C?logo=paypal&logoColor=white)](https://paypal.me/VittorioColao)
