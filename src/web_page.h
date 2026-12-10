@@ -580,7 +580,7 @@ pre{background:#0a0b0b;border:1px solid var(--bd);border-radius:12px;padding:10p
         <div class="c"><b data-no-i18n>Vittorio Colao</b><span class="hint">BCU seed-to-key algorithm identification — under testing</span></div>
         <div class="c"><b data-no-i18n>Ekaitza_Itzali</b><span class="hint">Protocol descriptions, identifiers, offsets, scales and faults</span></div>
         <div class="c"><b data-no-i18n>discovery2-diag contributors</b><span class="hint">SLABS protocol observations and known faults · CC BY-SA 4.0</span></div>
-        <div class="c"><b data-no-i18n>Ostler — Valeo BCU capabilities</b><span class="hint">BCU read identifiers (byte meanings still need verification)</span></div>
+        <div class="c"><b data-no-i18n>discovery2-diag (Leijoma) — Valeo BCU capabilities</b><span class="hint">BCU read identifiers (byte meanings still need verification)</span></div>
         <div class="c"><b data-no-i18n>Paul Jacobson · td5keytool</b><span class="hint">Td5 ECU seed-key transformation</span></div>
       </div>
     </section>
