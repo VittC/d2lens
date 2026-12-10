@@ -6,7 +6,7 @@ The BCU seed-to-key algorithm is currently under testing. See [the algorithm doc
 
 The following acknowledgements from the source project are retained:
 
-- Public protocol descriptions, signal identifiers, offsets, scales and fault descriptions: [Ekaitza_Itzali](https://github.com/EA2EGA/Ekaitza_Itzali) and [discovery2-diag](https://github.com/JamesWrightDavid/discovery2-diag). The source project identifies these as protocol data rather than copied implementation code.
+- Public protocol descriptions, signal identifiers, offsets, scales and fault descriptions: [Ekaitza_Itzali](https://github.com/EA2EGA/Ekaitza_Itzali) and [discovery2-diag](https://github.com/Leijoma/discovery2-diag). The source project identifies these as protocol data rather than copied implementation code.
 - SLABS protocol observations and known fault mappings: **discovery2-diag contributors**, under **CC BY-SA 4.0**, as recorded by the source project. These data have been integrated into the signal/fault tables and their display labels translated. The data attribution and applicable share-alike terms remain in effect; see `LICENSES/CC-BY-SA-4.0.txt`.
 - BCU read-identifier observations: [discovery2-diag (Leijoma) — Valeo BCU capabilities](https://github.com/Leijoma/discovery2-diag).
 - The Td5 engine seed-to-key transformation is credited in the existing source to **Paul Jacobson's td5keytool**. This credit is retained in `src/td5_security.cpp`.
