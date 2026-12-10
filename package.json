@@ -1,0 +1,13 @@
+{
+  "name": "d2lens",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline browser regression tests for D2Lens",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "test": "node test/host/i18n_web_test.js"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}

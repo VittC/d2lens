@@ -1,0 +1,14 @@
+# File di lavoro di strumenti esterni e backup locali
+.protoflow/
+.fasteda/
+.history/
+*.protoflow
+*.protoflow.json
+_restore_backup_*/
+_backup_prima_pulizia/
+# File locali di KiCad
+*.kicad_prl
+*.lck
+~*.lck
+fp-info-cache
+*-backups/

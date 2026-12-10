@@ -1,0 +1,5 @@
+Rif,Componente,Footprint
+J1,OBD: 16=+12V 7=K 4/5=GND,TerminalBlock:TerminalBlock_bornier-3_P5.08mm
+SW1,RESET,Button_Switch_THT:SW_PUSH_6mm
+SW2,BOOT,Button_Switch_THT:SW_PUSH_6mm
+J2,"Programmazione (3,3 V)",Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical
