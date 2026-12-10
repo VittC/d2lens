@@ -82,6 +82,7 @@ static void handleCmd() {
   else if (c == "bcu_stop")     td5::command(Td5Cmd::BCU_STOP);
   else if (c == "bcu_pages")    td5::command(Td5Cmd::BCU_PAGES);
   else if (c == "sec_retry")    td5::command(Td5Cmd::SEC_RETRY);
+  else if (c == "bcu_sec")      td5::command(Td5Cmd::BCU_SEC);   // optional BCU SecurityAccess
   else if (c == "sniff_on")   td5::command(Td5Cmd::SNIFF_ON);
   else if (c == "sniff_off")  td5::command(Td5Cmd::SNIFF_OFF);
   else { server.send(400, "application/json", "{\"ok\":false}"); return; }

@@ -13,6 +13,9 @@ enum class ScanState : uint8_t { IDLE, RUNNING, COMPLETE, STOPPED };
 
 struct Reading {
   bool seen = false;
+  bool authenticated = false;
+  bool possibleEcho = false;
+  bool authRequired = false;
   KStatus status = KStatus::OK;
   uint32_t stamp = 0;
   KResponse reply;
@@ -42,10 +45,14 @@ struct Scan {
     if (state == ScanState::RUNNING) state = ScanState::STOPPED;
   }
 
-  void accept(KStatus status, const KResponse& reply, uint32_t now) {
+  void accept(KStatus status, const KResponse& reply, uint32_t now, bool authenticated = false) {
     if (state != ScanState::RUNNING) return;
     Reading& row = rows[next];
     row.seen = true;
+    row.authenticated = authenticated;
+    const uint8_t lid = READ_LIDS[next];
+    // Observed without auth on the reference car; not a universal ECU contract.
+    row.authRequired = !authenticated && ((lid >= 0x2B && lid <= 0xBF) || lid >= 0xD4 || lid == 0xCC);
     row.stamp = now;
     row.status = status;
 
@@ -61,6 +68,16 @@ struct Scan {
             (reply.len != 3 || reply.data[0] != 0x7F || reply.data[1] != 0x21))
           row.status = KStatus::BAD_FORMAT;
       }
+    }
+    if (row.status == KStatus::OK && lid >= 0x20 && lid <= 0x2A && row.reply.len != 6)
+      row.status = KStatus::BAD_FORMAT;
+    // Compare adjacent successful scan reads only. Keepalives intervene on the
+    // wire, so equality is a warning, never proof of a replay or an invalid frame.
+    if (row.status == KStatus::OK && row.reply.len > 2 && next > first) {
+      const Reading& prev = rows[next - 1];
+      row.possibleEcho = prev.seen && prev.status == KStatus::OK &&
+        prev.authenticated == authenticated && prev.reply.len == row.reply.len &&
+        memcmp(prev.reply.data + 2, row.reply.data + 2, row.reply.len - 2) == 0;
     }
     if (++next == end) state = ScanState::COMPLETE;
   }

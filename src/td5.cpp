@@ -5,9 +5,11 @@
 // SLABS requires a stationary vehicle; after movement it may remain silent
 // until the ignition is cycled. Failed attempts require 28 seconds of silence.
 // BCU: 5-baud slow init, identification 1A 80, keepalive 3E 01 every 2 seconds.
-// Developer mode gates BCU connection and all actuator/clear operations.
-// BCU SecurityAccess is attempted once automatically; further attempts require
-// an explicit request. Unknown byte mappings and all-zero replies remain raw.
+// Developer mode gates BCU SecurityAccess and all actuator/clear operations;
+// the BCU itself can be read without it.
+// BCU connects read-only and unauthenticated: many reads answer without
+// SecurityAccess. BCU SecurityAccess is optional and runs only on an explicit
+// request, one attempt each. Unknown byte mappings and all-zero replies remain raw.
 // Stop and module changes cancel queued work before one bounded 82 exchange.
 // Protocol-data attribution and licensing are documented in NOTICE.md.
 #include "td5.h"
@@ -220,11 +222,10 @@ static bool requestSessionClose(Td5Cmd c) {
     c == Td5Cmd::CONNECT_SLABS || c == Td5Cmd::CONNECT_BCU ||
     c == Td5Cmd::SNIFF_ON || c == Td5Cmd::SNIFF_OFF;
   if (S.state == Td5State::CLOSING) {
-    if (transition && c != Td5Cmd::DISCONNECT && c != Td5Cmd::SNIFF_OFF &&
-        (c != Td5Cmd::CONNECT_BCU || S.devMode)) afterClose = c;
+    if (transition && c != Td5Cmd::DISCONNECT && c != Td5Cmd::SNIFF_OFF) afterClose = c;
     unlock(); return true;
   }
-  if (!transition || (c == Td5Cmd::CONNECT_BCU && !S.devMode)) {
+  if (!transition) {
     unlock(); return false;
   }
   closeNeedsStop = closeNeedsStop || S.state == Td5State::CONNECTED;
@@ -743,7 +744,7 @@ static bool bcuSecurityAccess() {
   S.security = result.unlocked;
   S.bcuUnlockPending = false;
   S.secFail[0] = '\0';
-  if (result.unlocked) S.bcuScan = bcu::Scan{};
+  // Earlier reads are kept: each row records whether it was authenticated.
   unlock();
   char msg[192];
   if (result.unlocked) {
@@ -929,7 +930,7 @@ static void pollBcu() {
   st = sessionRequest(req, sizeof(req), r);
   if (sessionClosing()) return;
   lock();
-  S.bcuScan.accept(st, r, millis());
+  S.bcuScan.accept(st, r, millis(), S.security);
   const KStatus result = S.bcuScan.rows[idx].status;
   const bool complete = S.bcuScan.state == bcu::ScanState::COMPLETE;
   unlock();
@@ -1009,10 +1010,6 @@ static void handleCommands() {
       case Td5Cmd::CONNECT_BCU: {
         const Module m = (c == Td5Cmd::CONNECT_SLABS) ? Module::SLABS
                        : (c == Td5Cmd::CONNECT_BCU)   ? Module::BCU : Module::ECU;
-        if (m == Module::BCU) {
-          lock(); const bool dev = S.devMode; unlock();
-          if (!dev) { setMsg("BCU: enable developer mode to connect"); break; }
-        }
         closeSession();
         lock();
         const Module prev = S.module;
@@ -1066,6 +1063,25 @@ static void handleCommands() {
           bcuNextPoll = millis();
           setMsg("Retrying SecurityAccess");
         }
+        break;
+      }
+      case Td5Cmd::BCU_SEC: {
+        // Optional BCU SecurityAccess: only on request, with the BCU connected,
+        // not yet authenticated and no read or action running.
+#ifdef BCU_KEYGEN_AVAILABLE
+        lock();
+        const bool ok = S.state == Td5State::CONNECTED && S.module == Module::BCU && S.devMode &&
+                        !S.security && !S.bcuUnlockPending && !S.bcuActionBusy &&
+                        S.bcuActionPending < 0 && S.bcuScan.state != bcu::ScanState::RUNNING;
+        if (ok) S.bcuUnlockPending = true;
+        unlock();
+        if (ok) {
+          bcuNextPoll = millis();
+          setMsg("BCU: SecurityAccess requested");
+        } else setMsg("BCU SecurityAccess needs a connected, unauthenticated BCU with no read running");
+#else
+        setMsg("BCU SecurityAccess not available in this build: reads only");
+#endif
         break;
       }
       case Td5Cmd::BCU_STOP:
@@ -1138,11 +1154,6 @@ static void task(void*) {
           break;
         }
         if (mod == Module::BCU) {
-
-          if (!devMode()) {
-            setState(Td5State::STOPPED, "BCU: developer mode off, connection interrupted");
-            break;
-          }
           snprintf(m, sizeof(m), "BCU: 5-baud slow init, attempt %u", attempt + 1);
           setMsg(m);
           const bool opened = openBcuSession();
@@ -1150,15 +1161,9 @@ static void task(void*) {
           if (opened) {
             bcuNextPoll = millis() + BCU_POLL_PERIOD_MS;
             setState(Td5State::CONNECTED, "Connected to BCU");
-#ifdef BCU_KEYGEN_AVAILABLE
-
-            if (!secFailed()) {
-              lock(); S.bcuSeedSwap = BCU_SEED_SWAP_DEFAULT; S.bcuUnlockPending = true; unlock();
-              setMsg("BCU connected: automatic SecurityAccess running");
-            } else {
-              setMsg("BCU connected without SecurityAccess: confirm a retry on the page");
-            }
-#endif
+            // No automatic unlock: SecurityAccess is optional and requested from the page.
+            lock(); S.bcuSeedSwap = BCU_SEED_SWAP_DEFAULT; unlock();
+            setMsg("BCU connected read-only: SecurityAccess is optional, start it from the page");
           } else {
             attempt++;
             waitUntil = millis() + BCU_RETRY_SILENCE_MS;
@@ -1225,16 +1230,12 @@ static void task(void*) {
 
 // Disabling developer mode disconnects an active BCU session.
 void setDevMode(bool on) {
+  // Turning it off keeps a BCU session open read-only; SecurityAccess and
+  // actions check developer mode on every request.
   lock();
   S.devMode = on;
-  const bool bcuActive = S.module == Module::BCU && S.state != Td5State::STOPPED &&
-                         S.state != Td5State::SNIFFING;
+  if (!on) { S.bcuUnlockPending = false; S.bcuActionPending = -1; }
   unlock();
-  if (!on && bcuActive) {
-    command(Td5Cmd::DISCONNECT);
-    setMsg("Developer mode off: BCU disconnected");
-    return;
-  }
   setMsg(on ? "Developer mode on: writes and potentially harmful operations enabled"
             : "Developer mode off");
 }
@@ -1408,6 +1409,9 @@ String stateJson() {
     j += "\",\"group\":\""; j += i < bcu::INPUT_COUNT ? "inputs" : "settings";
     j += "\",\"status\":\""; j += row.seen ? statusText(row.status, Module::BCU) : "not read";
     j += "\",\"ok\":"; j += row.seen && row.status == KStatus::OK ? "true" : "false";
+    j += ",\"authenticated\":"; j += row.seen ? (row.authenticated ? "true" : "false") : "null";
+    j += ",\"possibleEcho\":"; j += row.possibleEcho ? "true" : "false";
+    j += ",\"authRequired\":"; j += row.authRequired ? "true" : "false";
     j += ",\"zero\":"; j += row.allZero() ? "true" : "false";
     j += ",\"age\":"; j += row.seen ? String((now - row.stamp) / 1000) : String("null");
     j += ",\"ms\":"; j += row.seen ? String(row.stamp) : String("null");

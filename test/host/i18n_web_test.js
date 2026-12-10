@@ -62,7 +62,8 @@ const formats=/%(?:\d+\$)?[-+ #0]*\d*(?:\.\d+)?(?:hh|ll|[hljztL])?[diuoxXfFeEgGc
   const before=w.document.querySelector('#devBanner').textContent;app.render(state);
   assert.equal(w.document.querySelector('#devBanner').textContent,before);
   state.sec=false;state.secFail='BCU 27 02 rejected (NRC 35); no automatic retry';state.secFailN=1;app.render(state);
-  assert.equal(w.document.querySelector('#secAskWhy').textContent,app.I18n.t(state.secFail));
+  assert(w.document.querySelector('#bcuFullWhy').textContent.includes(app.I18n.t(state.secFail)));
+  assert.equal(w.document.querySelector('#bcuFullBtn').textContent,app.I18n.t('Retry full access'));
   await app.setDev(true);assert(question.startsWith(catalogs[language]['Enable developer mode?']));
   state.sec=true;state.secFail='';app.render(state);
   await app.doBcuAct(0,'Front fog lamps',false);assert(question.includes(catalogs[language]['Front fog lamps']));

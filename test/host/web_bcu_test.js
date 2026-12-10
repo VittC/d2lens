@@ -91,6 +91,19 @@ assert(element('bcuInputsBtn').disabled && !element('bcuStopBtn').disabled);
 assert(!element('bcuSaveBtn').disabled);
 assert(element('bcuReadRows').innerHTML.includes("All-zero data: meaning unverified"));
 assert(element('bcuReadStatus').textContent.includes('1/20'));
+Object.assign(scan.rows[0],{authRequired:true,possibleEcho:true,authenticated:false});
+context.render(state);
+assert(!element('bcuReadRows').innerHTML.includes('hint ok1'));
+assert(element('bcuReadRows').innerHTML.includes('eco') || element('bcuReadRows').innerHTML.includes('echo'));
+Object.assign(scan.rows[0],{authRequired:false,possibleEcho:false});
+const originalRow={...scan.rows[0]};
+Object.assign(scan.rows[0],{lid:'21',ok:true,zero:false,raw:'61 21 01 00 00 00'});
+context.render(state);
+assert(/candidat/.test(element('bcuReadRows').innerHTML));
+Object.assign(scan.rows[0],{lid:'D8',ok:false,authRequired:true,status:'TIMEOUT'});
+context.render(state);
+assert(element('bcuReadRows').innerHTML.includes('TIMEOUT'));
+Object.assign(scan.rows[0],originalRow);
 scan.state='stopped';
 Object.assign(scan.rows[1],{status:'rifiuto',age:0,ms:10000,raw:'7F 21 33'});
 context.render(state);
@@ -124,9 +137,41 @@ assert(download.startsWith('bcu-') && download.endsWith('.json'));
   
   Object.assign(state,{state:'CONNECTED',sec:false,dev:true,bcuKeygen:true,bcuBusy:false});
   context.render(state);
-  assert(element('bcuSecStatus').textContent.includes("unconfirmed"));
+  assert(element('bcuSecStatus').textContent.includes("not run"));
   assert(element('bcuActGrid').children.every(b=>b.disabled));
+  // Optional SecurityAccess: button enabled only for a connected, unauthenticated BCU
+  // Full access (SecurityAccess): top bar and button under Connect
+  assert.equal(element('bcuFull').style.display,'');
+  assert.equal(element('modBCUfull').style.display,'');
+  assert(!element('bcuFullBtn').disabled && !element('bcuSecBtn').disabled);
   let before = http.length;
+  await context.fullAccess();
+  assert.equal(http.length,before+1);
+  assert(http[http.length-1].url.includes('c=bcu_sec'));
+  context.render(state);
+  assert(element('bcuFullBtn').disabled && element('bcuFullBtn').textContent.includes('Unlocking'));
+  state.bcuBusy=true; context.render(state);          // board negotiating: request consumed
+  state.bcuBusy=false; context.render(state);
+  assert(!element('bcuFullBtn').disabled);
+  // Developer mode off: asks, enables it, then unlocks
+  state.dev=false; context.render(state);
+  assert(element('bcuFullWhy').textContent.includes('developer mode'));
+  const confirmSaved=context.confirm;
+  context.confirm=()=>false; before=http.length;
+  await context.fullAccess(); assert.equal(http.length,before);
+  context.confirm=()=>true;
+  await context.fullAccess();
+  assert.equal(http.at(-2).url,'/api/dev?en=1');
+  assert(http.at(-1).url.includes('c=bcu_sec'));
+  context.confirm=confirmSaved;
+  state.dev=true; state.bcuBusy=true; context.render(state); state.bcuBusy=false;
+  // Unlocked: bar hidden, "full access active" on the BCU card
+  state.sec=true; context.render(state);
+  assert.equal(element('bcuFull').style.display,'none');
+  assert.equal(element('modBCUfull').style.display,'none');
+  assert.equal(element('modBCUfullOk').style.display,'');
+  state.sec=false; context.render(state);
+  before = http.length;
   await context.doBcuAct(0,'Fendinebbia',false);
   assert.equal(http.length,before);
   
@@ -147,8 +192,10 @@ assert(download.startsWith('bcu-') && download.endsWith('.json'));
   await context.setDev(true);
   assert.equal(http.at(-1).url,'/api/dev?en=1');
   
+  // The BCU can be connected without developer mode (read-only)
   Object.assign(state,{dev:false,mod:'ECU'}); context.render(state);
-  assert.equal(element('modBCUbtn').disabled,true);
+  assert.equal(element('modBCUbtn').disabled,false);
+  assert(element('modBCUreq').textContent.includes('Read-only'));
   state.mod='BCU';
   
   state.dev=true; context.render(state);
@@ -196,7 +243,7 @@ assert(download.startsWith('bcu-') && download.endsWith('.json'));
   assert.equal(element('connStop').style.display,'none');
   
   state.dev=false; context.render(state);
-  assert(element('modBCUbtn').disabled && !element('modECUbtn').disabled);
+  assert(!element('modBCUbtn').disabled && !element('modECUbtn').disabled);
   state.dev=true; context.render(state);
   assert(!element('modBCUbtn').disabled);
   
@@ -215,10 +262,17 @@ assert(download.startsWith('bcu-') && download.endsWith('.json'));
   context.homeConn('SLABS');
   assert.equal(http.at(-1).url,'/api/cmd?c=connect_slabs');
   
-  Object.assign(state,{state:'CONNECTED',mod:'BCU',secFail:"BCU 27 02 rejected (NRC 35)",secFailN:1});
+  // BCU: a failure stays in the full-access bar, not in the Retry box
+  Object.assign(state,{state:'CONNECTED',mod:'BCU',sec:false,bcuKeygen:true,secFail:"BCU 27 02 rejected (NRC 35)",secFailN:1});
+  context.render(state);
+  assert.equal(element('secAsk').style.display,'none');
+  assert(element('bcuFullWhy').textContent.includes("BCU 27 02 rejected (NRC 35)"));
+  assert.equal(element('bcuFullBtn').textContent,"Retry full access");
+  // ECU SecurityAccess failed: retry request, one send per failure
+  Object.assign(state,{mod:'ECU',secFail:"ECU 27 02 rejected (NRC 35)"});
   context.render(state);
   assert.equal(element('secAsk').style.display,'');
-  assert.equal(element('secAskWhy').textContent,"BCU 27 02 rejected (NRC 35)");
+  assert.equal(element('secAskWhy').textContent,"ECU 27 02 rejected (NRC 35)");
   assert(!element('secAskBtn').disabled);
   await context.secRetry();
   assert.equal(http.at(-1).url,'/api/cmd?c=sec_retry');
@@ -272,7 +326,7 @@ assert(download.startsWith('bcu-') && download.endsWith('.json'));
   assert(element('fwStatus').textContent.includes('restarting'));
   state.dev=false;
   console.log('OK: web controls, rendering and export');
-  console.log("OK: navigation (Connect, Gauges, back after Stop, BCU only in developer mode, Cancel)");
+  console.log("OK: navigation (Connect, Gauges, back after Stop, BCU read-only without developer mode, Cancel)");
   console.log('OK: fault lamp and Attitude tab only with a detected IMU (45 degree limit)');
   console.log('OK: firmware update only in developer mode, ESP32 image checked, sent to /api/update');
 })().catch(e => { console.error(e); process.exitCode=1; });

@@ -21,7 +21,7 @@ enum class Module : uint8_t { ECU = 0, SLABS = 1, BCU = 2 };
 
 enum class Td5Cmd : uint8_t { CONNECT, CONNECT_SLABS, CONNECT_BCU, DISCONNECT, READ_FAULTS,
                              SNIFF_ON, SNIFF_OFF, BCU_INPUTS, BCU_SETTINGS, BCU_STOP,
-                             BCU_PAGES, SEC_RETRY };
+                             BCU_PAGES, SEC_RETRY, BCU_SEC };
 
 enum class SigKind : uint8_t { U8, U16, S16, BIT };
 

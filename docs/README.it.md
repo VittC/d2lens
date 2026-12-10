@@ -20,9 +20,9 @@ Seleziona Italiano nel menu Lingua della scheda Connetti. La scelta è salvata n
 
 ## Utilizzo
 
-Accendi il quadro e scegli una centralina alla volta. La SLABS richiede il veicolo fermo e può richiedere un ciclo del quadro dopo uno spostamento. Il Developer mode abilita BCU e comandi che modificano lo stato del veicolo; gli attuatori richiedono conferma, motore spento e quadro acceso. Il Developer mode non è una password aggiuntiva.
+Accendi il quadro e scegli una centralina alla volta. La SLABS richiede il veicolo fermo e può richiedere un ciclo del quadro dopo uno spostamento. La BCU si legge anche senza Developer mode; il Developer mode abilita il SecurityAccess BCU e i comandi che modificano lo stato del veicolo; gli attuatori richiedono conferma, motore spento e quadro acceso. Il Developer mode non è una password aggiuntiva.
 
-Le letture BCU sono grezze. Le impostazioni sono raggruppate per funzione. I loro valori non sono determinabili finché il collegamento ai byte non è verificato. Nomi degli attuatori e interpretazioni dei bit restano candidati. Salva risultati esporta dati originali e una copia dei testi nella lingua scelta. Dopo un SecurityAccess fallito è necessario richiedere esplicitamente un nuovo tentativo.
+Le letture BCU sono grezze. Le impostazioni sono raggruppate per funzione. I loro valori non sono determinabili finché il collegamento ai byte non è verificato. Nomi degli attuatori e interpretazioni dei bit restano candidati. Salva risultati esporta dati originali e una copia dei testi nella lingua scelta. La BCU si collega in sola lettura: molte letture rispondono anche senza SecurityAccess, che è facoltativo e parte solo su richiesta. Dopo un SecurityAccess fallito è necessario richiedere esplicitamente un nuovo tentativo.
 
 Le esportazioni della configurazione usano lo schema catalogo versione 2, con identificatori semantici `id` al posto dei numeri di posizione `slot`. Le etichette sono tradotte e raggruppate per funzione; mapping dei byte e valori attuali restano da confermare.
 

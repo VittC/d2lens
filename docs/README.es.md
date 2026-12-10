@@ -20,9 +20,9 @@ Seleccione Español en el menú Idioma de la pestaña Conectar o utilice `?lang=
 
 ## Uso
 
-Dé el contacto y seleccione una centralita a la vez. SLABS requiere el vehículo parado y puede necesitar quitar y dar el contacto después de moverse. El modo desarrollador habilita BCU y operaciones sobre el vehículo. Los actuadores requieren confirmación, motor parado y contacto dado. Este modo no es una contraseña adicional.
+Dé el contacto y seleccione una centralita a la vez. SLABS requiere el vehículo parado y puede necesitar quitar y dar el contacto después de moverse. La BCU se lee también sin modo desarrollador; este modo habilita el SecurityAccess de la BCU y las operaciones sobre el vehículo. Los actuadores requieren confirmación, motor parado y contacto dado. Este modo no es una contraseña adicional.
 
-Las lecturas BCU son datos brutos. Los ajustes se agrupan por función. Sus valores no se pueden determinar mientras se desconozca su correspondencia con los bytes. Los nombres de actuadores y las interpretaciones de bits requieren verificación. La exportación conserva datos originales y una copia de textos traducidos. Tras un SecurityAccess fallido debe solicitar otro intento explícitamente.
+Las lecturas BCU son datos brutos. Los ajustes se agrupan por función. Sus valores no se pueden determinar mientras se desconozca su correspondencia con los bytes. Los nombres de actuadores y las interpretaciones de bits requieren verificación. La exportación conserva datos originales y una copia de textos traducidos. La BCU se conecta en solo lectura: muchas lecturas responden sin SecurityAccess, que es opcional y solo se inicia a petición. Tras un SecurityAccess fallido debe solicitar otro intento explícitamente.
 
 Las exportaciones de configuración utilizan el esquema de catálogo versión 2, con identificadores semánticos `id` en lugar de números de posición `slot`. Las etiquetas están traducidas y agrupadas por función; la correspondencia de bytes y los valores actuales siguen sin confirmar.
 

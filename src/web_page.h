@@ -50,6 +50,9 @@ button.sm{min-height:32px;padding:4px 12px;font-size:13px}
 .secAsk>b{color:var(--warn)}
 .secAsk p{margin:4px 0 8px}
 .secAsk button{width:100%}
+.fullBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-color:var(--acc,var(--warn))}
+.fullBar>div{flex:1 1 220px}
+.fullBar button{flex:0 0 auto}
 
 .app{display:block}
 main{padding:12px 14px calc(var(--navh) + 24px + env(safe-area-inset-bottom));max-width:900px;margin:0 auto}
@@ -213,11 +216,12 @@ pre{background:#0a0b0b;border:1px solid var(--bd);border-radius:12px;padding:10p
 .mod p{margin:0;font-size:14px}
 .req{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:baseline}
 .req::before{content:"";flex:0 0 6px;height:6px;border-radius:50%;background:var(--mut);transform:translateY(-1px)}
-.mod.locked .req{color:var(--warn)}.mod.locked .req::before{background:var(--warn)}
 .modSt{font:600 13px/1.2 var(--cond);letter-spacing:.04em;color:var(--warn);display:none}
 .mod.busy .modSt,.mod.on .modSt{display:block}
 .mod.on .modSt{color:var(--ok)}
 .mod button{width:100%;margin-top:auto}
+.mod button.full{margin-top:0}
+.fullOk{font:600 13px/1.2 var(--cond);letter-spacing:.04em;color:var(--ok)}
 .connRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
 .devToggle label{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;cursor:pointer;min-height:42px}
 .devToggle input{width:20px;height:20px;margin:0;accent-color:var(--warn)}
@@ -256,6 +260,13 @@ pre{background:#0a0b0b;border:1px solid var(--bd);border-radius:12px;padding:10p
     <button id="secAskBtn" class="pri" onclick="secRetry()">Retry</button>
   </div>
 </div>
+<!-- BCU connected read-only: one-tap full access (SecurityAccess) from every page -->
+<div class="devWrap" id="bcuFull" style="display:none">
+  <div class="c fullBar">
+    <div><b>BCU read-only</b><div id="bcuFullWhy" class="hint"></div></div>
+    <button id="bcuFullBtn" class="pri" onclick="fullAccess()">Enable full access</button>
+  </div>
+</div>
 <div class="app" id="app" data-page="conn">
 <nav id="groups" aria-label="Reading groups"></nav>
 <main>
@@ -285,9 +296,12 @@ pre{background:#0a0b0b;border:1px solid var(--bd);border-radius:12px;padding:10p
         <div class="modHead"><span class="modIco"><svg viewBox="0 0 24 24"><path d="M3 16l2-6c.4-1.2 1.5-2 2.8-2h8.4c1.3 0 2.4.8 2.8 2l2 6"/><rect x="2" y="13" width="20" height="5" rx="1.5"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/><path d="M9 8l1-3h4l1 3"/></svg></span>
           <div><h3>BCU</h3><div class="hint">Body · address 40</div></div></div>
         <p>Read-only inputs, configuration and pages 08.</p>
-        <div class="req" id="modBCUreq">Requires developer mode</div>
+        <div class="req" id="modBCUreq">Cycling the ignition first may help</div>
         <div class="modSt" id="modBCUst"></div>
         <button id="modBCUbtn" class="pri" onclick="homeConn('BCU')">Connect</button>
+        <button id="modBCUfull" class="full" onclick="fullAccess()" style="display:none">Enable full access</button>
+        <div id="modBCUfullOk" class="fullOk" style="display:none">● Full access active</div>
+        <div id="modBCUfullWhy" class="hint" style="display:none"></div>
       </div>
     </div>
     <div class="connRow">
@@ -319,6 +333,7 @@ pre{background:#0a0b0b;border:1px solid var(--bd);border-radius:12px;padding:10p
     <div class="lights" id="lview" style="display:none"></div>
     <div id="allGroups" style="display:none"></div>
     <div id="mainBcu" style="display:none">
+      <p class="note">BCU diagnostics: vehicle stationary, engine OFF. Even read-only sessions may interrupt the instrument cluster and indicators.</p>
       <div id="bcuGread">
         <section>
           <h2>BCU readings</h2>
@@ -332,7 +347,7 @@ pre{background:#0a0b0b;border:1px solid var(--bd);border-radius:12px;padding:10p
               <button id="bcuSaveBtn" disabled onclick="saveBcu()">Save results</button>
             </div>
             <details class="note"><summary>How readings work</summary>
-              <p class="hint">Each button runs one scan: about 40 seconds for inputs and 24 for configuration. Repeat after changing a door or switch state.</p>
+              <p class="hint">Each button runs one scan: about 62 seconds for inputs and 24 for configuration. Repeat after changing a door or switch state.</p>
               <p class="hint">Responses are raw: byte meanings still need verification. All-zero data may be masked by the BCU and does not prove that inputs are off. Configuration is read only.</p>
             </details>
           </div>
@@ -340,8 +355,9 @@ pre{background:#0a0b0b;border:1px solid var(--bd);border-radius:12px;padding:10p
         <section id="bcuUnlockPanel" style="display:none">
           <h2>BCU SecurityAccess</h2>
           <div class="c">
-            <div id="bcuSecStatus" style="font-weight:600">Status: locked.</div>
-            <p class="hint">The seed-key exchange starts automatically when the BCU connects in developer mode. There is one attempt; if it fails, use Retry above. Commands are on the Commands tab.</p>
+            <div id="bcuSecStatus" style="font-weight:600">Status: not run, reads without authentication.</div>
+            <p class="hint">Optional. On connection the BCU stays read-only without authentication, and many reads still answer. SecurityAccess (seed-key, one attempt per press) is needed for reads that require it and for the actuators on the Commands tab. Each read shows whether it was made with or without authentication.</p>
+            <button id="bcuSecBtn" class="pri" onclick="fullAccess()" disabled>Enable full access</button>
           </div>
         </section>
         <div id="bcuReadRows"></div>
@@ -405,7 +421,7 @@ pre{background:#0a0b0b;border:1px solid var(--bd);border-radius:12px;padding:10p
       <section id="bcuActPanel" style="display:none">
         <h2>BCU actuators — candidate functions</h2>
         <details class="note"><summary>Before use</summary>
-          <p class="hint">Unlock the BCU first. Function names, duration and effects require verification on the vehicle. Each command is sent once. Headlamp wash and volumetric sensor supply share a command.</p>
+          <p class="hint">Enable full BCU access first (button at the top while the BCU is connected). Function names, duration and effects require verification on the vehicle. Each command is sent once. Headlamp wash and volumetric sensor supply share a command.</p>
         </details>
         <div id="bcuActResult" class="hint" style="margin:6px 0 10px"></div>
         <div class="actGrid" id="bcuActGrid"></div>
@@ -917,7 +933,12 @@ function renderBcu(st){
     const unlocked=st.mod==='BCU' && st.sec;
     const sb=document.getElementById('bcuSecStatus');
     if(sb) sb.textContent=unlocked?"Status: SecurityAccess confirmed.":
-      (st.bcuBusy?"Status: negotiating…":"Status: unconfirmed.");
+      (st.bcuBusy?"Status: negotiating…":
+       st.secFail?"Status: failed, reads without authentication.":
+                  "Status: not run, reads without authentication.");
+    // Optional SecurityAccess: only on request, reads work without it.
+    const sbtn=document.getElementById('bcuSecBtn');
+    if(sbtn) sbtn.disabled=!ready || unlocked || fullAccessSent;
   }
   document.getElementById('bcuInputsBtn').disabled=!ready;
   document.getElementById('bcuSettingsBtn').disabled=!ready;
@@ -935,12 +956,19 @@ function renderBcu(st){
     if(!rows.length) continue;
     html+='<section><h2>'+label+'</h2><div class="c rows">';
     for(const r of rows){
-      const note=r.zero?"All-zero data: meaning unverified":
+      let note=r.zero?"All-zero data: meaning unverified":
         (r.ok?"Positive response, data needs decoding":r.status);
+      if(r.ok && r.authRequired) note="Unauthenticated: this LID may return previous data; meaning unverified.";
+      if(r.possibleEcho) note+=' '+"Possible echo: same data as previous scan read; not proof.";
+      if(r.authenticated!==null && r.authenticated!==undefined)
+        note+=' '+"SecurityAccess at read: "+(r.authenticated?"confirmed":"unconfirmed");
+      const bytes=(r.raw||'').trim().split(/\s+/);
+      if(r.lid==='21' && r.ok && !r.possibleEcho && bytes.length===6 && bytes[0]==='61' && bytes[1]==='21')
+        note+=' '+"Driver door (candidate): "+((parseInt(bytes[2],16)&1)?"open":"closed");
       html+='<div class="row"><div class="rowHead"><b>21 '+esc(r.lid)+'</b><span class="hint">'+
         (r.age===null?"not read":r.age+" s ago")+'</span></div>'+
         (r.raw?'<code>'+esc(r.raw)+'</code>':'')+
-        '<div class="hint'+(r.ok&&!r.zero?' ok1':'')+'">'+esc(note)+'</div></div>';
+        '<div class="hint'+(r.ok&&!r.zero&&!r.authRequired&&!r.possibleEcho?' ok1':'')+'">'+esc(note)+'</div></div>';
     }
     html+='</div></section>';
   }
@@ -1260,7 +1288,7 @@ function renderCanonical(st){
   document.getElementById('sessBox').innerHTML =
     kv("Status", names[st.state]||st.state) + kv("Control unit", st.mod) + kv("Key bytes", st.kw) +
     kv('SecurityAccess', st.mod==='SLABS'?"not required":
-      st.mod==='BCU'?(st.bcuKeygen?(st.sec?"confirmed":"unconfirmed"):"unavailable (read-only)"):
+      st.mod==='BCU'?(st.bcuKeygen?(st.sec?"confirmed":(st.secFail?"failed":"optional, not run")):"unavailable (read-only)"):
       (st.sec?"unlocked":"unauthenticated")) +
     kv("Valid responses", st.ok) + kv("Errors", st.err) + kv("Uptime", st.up+' s');
 
@@ -1476,7 +1504,7 @@ let devChangedAt=0;
 async function setDev(on){
   
   if(on && !td5Confirm('Enable developer mode?\n\nEnables actuators, fault clearing, '+
-     "BCU connection and writes. It stays active until disabled or the board restarts.")){
+     "BCU SecurityAccess and writes. It stays active until disabled or the board restarts.")){
     document.getElementById('devChk').checked=false;
     return;
   }
@@ -1557,7 +1585,7 @@ document.getElementById('tabs').addEventListener('click',e=>{
 
 let secRetrySent=null;         
 function renderSecAsk(st){
-  const show=st.state==='CONNECTED' && !!st.secFail && st.mod!=='SLABS';
+  const show=st.state==='CONNECTED' && !!st.secFail && st.mod==='ECU';   // BCU: full-access bar
   document.getElementById('secAsk').style.display = show ? '' : 'none';
   if(!show){ secRetrySent=null; return; }
   document.getElementById('secAskWhy').textContent = st.secFail;
@@ -1565,6 +1593,44 @@ function renderSecAsk(st){
   const b=document.getElementById('secAskBtn');
   b.disabled = secRetrySent===st.secFailN;
   b.textContent = b.disabled ? "Attempt in progress…" : "Retry";
+}
+// Full BCU access = SecurityAccess. Optional: reads work without it. With developer
+// mode off it asks for confirmation, enables it, then unlocks.
+let fullAccessSent=false, fullAccessN=null;
+async function fullAccess(){
+  const st=lastSt;
+  if(!st || st.mod!=='BCU' || st.state!=='CONNECTED' || st.sec || st.bcuBusy || fullAccessSent) return;
+  if(!st.dev){
+    if(!td5Confirm("Enable full BCU access?\n\nThis enables developer mode (actuators, fault clearing, writes) and runs SecurityAccess. Developer mode stays active until disabled or the board restarts.")) return;
+    devChangedAt=Date.now();
+    document.getElementById('devChk').checked=true;
+    try{ await fetch('/api/dev?en=1',{method:'POST'}); }catch(e){}
+  }
+  fullAccessSent=true; fullAccessN=st.secFailN;
+  renderFullAccess(st);
+  await cmd('bcu_sec');
+  // If the board rejects the request nothing changes: re-enable the button
+  setTimeout(()=>{ fullAccessSent=false; if(lastSt) renderFullAccess(lastSt); },4000);
+}
+function renderFullAccess(st){
+  const conn=st.mod==='BCU' && st.state==='CONNECTED';
+  if(fullAccessSent && (!conn || st.sec || st.bcuBusy || st.secFailN!==fullAccessN)) fullAccessSent=false;
+  const show=conn && st.bcuKeygen && !st.sec;
+  const busy=st.bcuBusy || fullAccessSent;
+  const label=busy?"Unlocking…":st.secFail?"Retry full access":"Enable full access";
+  const why=st.secFail?"Last attempt failed: "+st.secFail:
+    (st.dev?"Full access = SecurityAccess: needed for some reads and for commands.":
+            "Full access = SecurityAccess: needed for some reads and for commands; it also enables developer mode.");
+  document.getElementById('bcuFull').style.display=show?'':'none';
+  document.getElementById('bcuFullWhy').textContent=why;
+  for(const id of ['bcuFullBtn','modBCUfull']){
+    const b=document.getElementById(id);
+    b.disabled=busy; b.textContent=label;
+  }
+  document.getElementById('modBCUfull').style.display=show?'':'none';
+  document.getElementById('modBCUfullWhy').style.display=show?'':'none';
+  document.getElementById('modBCUfullWhy').textContent=why;
+  document.getElementById('modBCUfullOk').style.display=conn && st.sec?'':'none';
 }
 async function secRetry(){
   const st=lastSt; if(!st) return;
@@ -1576,6 +1642,7 @@ let prevState=null;
 function homeConn(m){
   const st=lastSt;
   const busy=st && st.mod===m && (st.state==='CONNECTING' || st.state==='WAITING' || st.state==='CONNECTED');
+  if(m==='BCU' && !busy && !td5Confirm('BCU diagnostics: vehicle stationary, engine OFF. Even read-only sessions may interrupt the instrument cluster and indicators.')) return;
   cmd(busy ? 'disconnect' : m==='ECU' ? 'connect' : m==='SLABS' ? 'connect_slabs' : 'connect_bcu');
 }
 function renderHome(st){
@@ -1583,19 +1650,18 @@ function renderHome(st){
   const pending=st.state==='CONNECTING' || st.state==='WAITING';
   for(const m of ['ECU','SLABS','BCU']){
     const card=document.getElementById('mod'+m), btn=document.getElementById('mod'+m+'btn');
-    const busy=pending && st.mod===m, on=st.state==='CONNECTED' && st.mod===m, locked=m==='BCU' && !st.dev;
+    const busy=pending && st.mod===m, on=st.state==='CONNECTED' && st.mod===m;
     card.classList.toggle('busy',busy);
     card.classList.toggle('on',on);
-    card.classList.toggle('locked',locked);
     document.getElementById('mod'+m+'st').textContent =
       busy ? (st.state==='CONNECTING' ? "Connecting…" : "Waiting for the next attempt") : on ? "● Connected" : '';
     btn.textContent = busy ? "Cancel" : on ? "Disconnect" : "Connect";
     btn.className = busy ? '' : on ? 'danger' : 'pri';
-    btn.disabled = locked && !busy && !on;
   }
   document.getElementById('modBCUreq').textContent = st.dev
     ? "Developer mode active · cycling the ignition first may help"
-    : "Requires developer mode (switch below)";
+    : "Read-only (SecurityAccess and commands need developer mode) · cycling the ignition first may help";
+  renderFullAccess(st);
   const scan=st.bcuScan;
   document.getElementById('homeBcuSaved').style.display =
     st.mod==='BCU' && scan && scan.rows.some(r=>r.age!==null) ? '' : 'none';

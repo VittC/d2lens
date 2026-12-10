@@ -20,9 +20,9 @@ Choisir Français dans le menu Langue de l'onglet Connecter, ou utiliser `?lang=
 
 ## Utilisation
 
-Mettre le contact et choisir un seul calculateur. SLABS nécessite un véhicule arrêté et peut exiger une coupure puis remise du contact après déplacement. Le mode développeur autorise le BCU et les opérations sur le véhicule ; les actionneurs demandent confirmation, moteur arrêté et contact mis. Ce mode n'est pas un mot de passe supplémentaire.
+Mettre le contact et choisir un seul calculateur. SLABS nécessite un véhicule arrêté et peut exiger une coupure puis remise du contact après déplacement. Le BCU se lit aussi sans mode développeur ; ce mode autorise le SecurityAccess BCU et les opérations sur le véhicule ; les actionneurs demandent confirmation, moteur arrêté et contact mis. Ce mode n'est pas un mot de passe supplémentaire.
 
-Les lectures BCU sont brutes. Les réglages sont regroupés par fonction. Leurs valeurs restent indéterminées tant que leur correspondance avec les octets est inconnue. Noms d'actionneurs et interprétation des bits restent à vérifier. L'export conserve les données originales et une copie des textes traduits. Après un échec SecurityAccess, demander explicitement un nouvel essai.
+Les lectures BCU sont brutes. Les réglages sont regroupés par fonction. Leurs valeurs restent indéterminées tant que leur correspondance avec les octets est inconnue. Noms d'actionneurs et interprétation des bits restent à vérifier. L'export conserve les données originales et une copie des textes traduits. Le BCU se connecte en lecture seule : beaucoup de lectures répondent sans SecurityAccess, qui est facultatif et ne démarre qu'à la demande. Après un échec SecurityAccess, demander explicitement un nouvel essai.
 
 Les exports de configuration utilisent le schéma de catalogue version 2, avec des identifiants sémantiques `id` à la place des numéros de position `slot`. Les libellés sont traduits et regroupés par fonction ; la correspondance des octets et les valeurs actuelles restent à confirmer.
 

@@ -45,6 +45,30 @@ static void connected() {
 static void poll() { td5::bcuNextPoll = millis(); td5::pollBcu(); }
 
 int main() {
+  // Public car observations: four data bytes, auth provenance and possible echoes.
+  bcu::Scan scan;
+  assert(scan.begin(false));
+  KResponse sample{};
+  reply(sample, {0x61, 0x20, 1, 2, 3, 4});
+  scan.accept(KStatus::OK, sample, 100, false);
+  assert(!scan.rows[0].authenticated && !scan.rows[0].authRequired);
+  sample.data[1] = 0x21;
+  scan.accept(KStatus::OK, sample, 200, false);
+  assert(scan.rows[1].possibleEcho && scan.rows[1].status == KStatus::OK);
+  sample.data[1] = 0x22;
+  scan.accept(KStatus::OK, sample, 300, true);
+  assert(scan.rows[2].authenticated && !scan.rows[2].possibleEcho);
+  sample.data[1] = 0x23; sample.len = 7;
+  scan.accept(KStatus::OK, sample, 400, false);
+  assert(scan.rows[3].status == KStatus::BAD_FORMAT);
+  scan.next = 11;
+  reply(sample, {0x61, 0xD8, 1, 2, 3, 4});
+  scan.accept(KStatus::OK, sample, 500, false);
+  assert(scan.rows[11].authRequired);
+  sample.data[1] = 0xD9;
+  scan.accept(KStatus::OK, sample, 600, true);
+  assert(!scan.rows[12].authRequired && scan.rows[12].authenticated);
+
   
   unsigned computed = 0;
   auto compute = [&](uint16_t seed, uint16_t& key) { ++computed; assert(seed == 0x1234); key = 0xABCD; return true; };
@@ -150,10 +174,16 @@ int main() {
   td5::command(Td5Cmd::DISCONNECT); td5::handleCommands();
   assert(sent.size() == 1 && td5::S.state == Td5State::STOPPED);
   
+  // Developer mode off with the BCU connected: it stays connected read-only.
   connected();
-  responder = [](const Bytes& req, KResponse& r) { assert(req == Bytes{0x82}); return reply(r, {0xC2}); };
   td5::setDevMode(false); td5::handleCommands();
-  assert(sent.size() == 1 && td5::S.state == Td5State::STOPPED && !td5::S.security);
+  assert(sent.empty() && td5::S.state == Td5State::CONNECTED && td5::S.module == Module::BCU);
+  assert(!td5::runBcuActuator(0));
+  // BCU connection without developer mode is allowed (read-only).
+  td5::setState(Td5State::STOPPED, nullptr); td5::S.module = Module::ECU; td5::S.devMode = false;
+  td5::command(Td5Cmd::CONNECT_BCU); td5::handleCommands();
+  assert(td5::S.module == Module::BCU && td5::S.state == Td5State::CONNECTING);
+  td5::setState(Td5State::STOPPED, nullptr);
   
   connected(); td5::S.module = Module::ECU; td5::setDevMode(false); td5::handleCommands();
   assert(sent.empty() && td5::S.state == Td5State::CONNECTED);
@@ -201,6 +231,30 @@ int main() {
   sent.clear(); poll();
   assert(sent.size() == 1 && sent[0][0] == 0x3E);
   assert(std::string(td5::stateJson().c_str()).find("\"secFail\":\"BCU 27 02") != std::string::npos);
+  // Optional SecurityAccess: no 27 without a request; bcu_sec runs one exchange.
+  connected(); secReset(); td5::S.security = false;
+  responder = [](const Bytes& req, KResponse& r) {
+    if (req[0] == 0x3E) return reply(r, {0x7E});
+    if (req == Bytes{0x27, 1}) return reply(r, {0x67, 1, 0x12, 0x34});
+    if (req[0] == 0x27) return reply(r, {0x67, 2});
+    return KStatus::TIMEOUT;
+  };
+  poll(); poll();
+  assert(sent.size() == 2 && sent[0][0] == 0x3E && sent[1][0] == 0x3E && !td5::S.security);
+  td5::S.bcuScan.begin(false);                    // read running: request ignored
+  td5::command(Td5Cmd::BCU_SEC); td5::handleCommands();
+  assert(!td5::S.bcuUnlockPending);
+  td5::S.bcuScan.stop();
+  td5::command(Td5Cmd::BCU_SEC); td5::handleCommands();
+  assert(td5::S.bcuUnlockPending);
+  sent.clear(); poll();
+  assert(sent.size() == 3 && sent[1] == Bytes({0x27, 1}) && sent[2][1] == 2);
+  assert(td5::S.security && !td5::S.bcuUnlockPending && td5::S.secFail[0] == '\0');
+  td5::command(Td5Cmd::BCU_SEC); td5::handleCommands();   // already authenticated
+  assert(!td5::S.bcuUnlockPending);
+  connected(); td5::S.security = false; td5::S.devMode = false;   // no developer mode
+  td5::command(Td5Cmd::BCU_SEC); td5::handleCommands();
+  assert(!td5::S.bcuUnlockPending);
 #endif
   
   connected(); secReset();

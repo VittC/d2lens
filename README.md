@@ -20,7 +20,7 @@ A hobby project with no intention of making money from it, shared in the hope it
 
 - Engine ECU: live values, identification, fault reading/clearing, SecurityAccess and actuator routines.
 - SLABS: suspension heights, inputs, supply voltage and fault reading/clearing.
-- BCU: raw input/configuration reads, exploratory pages, SecurityAccess, candidate actuator commands and result export. Unknown settings mappings and values remain unknown.
+- BCU: raw input/configuration reads (read-only connection; many reads answer without SecurityAccess), exploratory pages, optional on-request SecurityAccess, candidate actuator commands and result export. Unknown settings mappings and values remain unknown.
 - Passive K-line monitoring, bounded session shutdown and explicit retry after a failed SecurityAccess attempt.
 - Optional MPU-6050 attitude display with vehicle and bubble views, a 45° pitch and roll limit, mounting-zero calibration and peak readings. Its tab appears only when the sensor responds.
 - Instrument-cluster style page: two large analog dials and four tiles per reading group. In portrait the tabs are at the bottom; in landscape the reading groups run down the left side and the tabs down the right.
@@ -65,7 +65,7 @@ Later updates need no cable: build with PlatformIO, join the board's network, en
 1. Switch on the ignition and choose ECU, SLABS or BCU on the Connect tab, which is always available and also holds Disconnect and the Developer mode switch. Only one unit is connected at a time.
 2. Gauges shows the reading groups of the connected unit (ECU: Engine, Turbo, Temperatures, Injection, All; SLABS: Suspension, Inputs, Electrical, All; BCU: Readings, Pages 08, Settings). Faults reads fault codes and lights amber with the count when faults are found. Commands groups actuator tests by type. Diagnostics shows identification, the IMU switch, firmware update and traffic. About shows the license and credits.
 3. SLABS requires a stationary vehicle. After movement it may need an ignition cycle; reconnection enforces a silence interval.
-4. Enable Developer mode explicitly to use BCU, vehicle-changing commands or the firmware update. The switch is not a separate password. Actuators and fault clearing require confirmation; use actuator tests with the engine stopped and ignition on.
+4. The BCU can be read without Developer mode. Enable Developer mode explicitly for BCU SecurityAccess, vehicle-changing commands or the firmware update. The switch is not a separate password. Actuators and fault clearing require confirmation; use actuator tests with the engine stopped and ignition on.
 5. BCU input and configuration scans run once per request. Keepalive continues during the scan; Stop retains partial results. A failed unlock requires an explicit retry.
 6. Save results exports canonical data plus a localized `display` copy and the selected `language`. Raw bytes, timestamps, state identifiers and field keys remain stable.
 
@@ -102,3 +102,23 @@ D2Lens includes the BCU seed-to-key algorithm, which is **currently under testin
 ## Hardware project
 
 The KiCad project is in [hardware/](hardware/). Hardware copyright: **2026 Vittorio Colao**. Its original **CERN-OHL-S-2.0** license is preserved in [hardware/LICENSE](hardware/LICENSE), separately from the firmware license. See [hardware/LEGGIMI.md](hardware/LEGGIMI.md) for the project documentation and the ESP32 footprint’s original CC-BY-SA-4.0 terms.
+
+
+### BCU observations — 2026-12-05
+
+Source: [discovery2-diag contributors, car test 2026-11-29](https://github.com/Leijoma/discovery2-diag/blob/5fa31d8ae01c800848da69299b72d01eb7e5a966/references/valeo_bcu_capabilities.md), data CC BY-SA 4.0. The implementation is original; upstream code was not copied.
+
+Input scans now include 21 20–2A (four data bytes), followed by D8–E9 and 2C/2D: 31 reads, approximately 62 seconds plus response delays. Authentication is recorded per reading. Equal adjacent scan blocks are only a possible-echo warning, not proof: keepalives intervene and real signals can match. Without unlock, 2B–BF, D4–FF and CC are unverified based on upstream observations. CC remains excluded from the scan. Configuration reads are unchanged; there is no new verified settings-write or seed/key algorithm.
+
+Candidate observations, not confirmed mappings on our car (byte offsets exclude SID/LID):
+
+| Request | Observation |
+|---|---|
+| 21 21 byte 0 bit 0 | Driver door: 1 open, 0 closed; shown as candidate only for a valid four-byte block without a possible-echo warning |
+| 21 20 byte 0 bit 5; 21 24 byte 0 bits 6/7 | Left indicator stalk, not flashing-lamp state |
+| 21 21 bytes 1/2, 21 22 bytes 2/3, 21 23 bytes 0/2, 21 24 bytes 1/3, 21 25 byte 1 | Correlations with key position II versus I; no unique ignition decoder |
+| 21 27 bytes 0/2; 21 29 byte 0 | Always-fed supply candidates; raw counts, no calibrated voltage scale |
+| 21 28 byte 1; 21 29 byte 2 | Supply candidates fed in key position II |
+| 21 2A | Constant block so far; meaning unknown |
+
+BCU sessions must be performed with the engine OFF and the vehicle stationary. Upstream observed temporary loss of the instrument cluster and indicators even during reads. The connection dialog asks for confirmation; this is an operator check, not an engine-state interlock. Their observed ~3-second bus-rest requirement after leaving the Td5 is already covered by our initial 5-second rest. Our transport already removes and validates the checksum; no upstream tolerant-parser workaround is needed. Their snapshot tool's unconditional last-byte removal must not be copied.

@@ -20,9 +20,9 @@ Deutsch im Menü Sprache im Register Verbinden auswählen oder `?lang=de` verwen
 
 ## Bedienung
 
-Zündung einschalten und jeweils ein Steuergerät auswählen. SLABS erfordert ein stehendes Fahrzeug; nach einer Bewegung kann erneutes Einschalten der Zündung erforderlich sein. Der Entwicklermodus gibt BCU und Fahrzeugaktionen frei. Aktoren verlangen Bestätigung; Motor ausgeschaltet und Zündung eingeschaltet lassen. Der Modus ist kein zusätzliches Passwort.
+Zündung einschalten und jeweils ein Steuergerät auswählen. SLABS erfordert ein stehendes Fahrzeug; nach einer Bewegung kann erneutes Einschalten der Zündung erforderlich sein. Die BCU lässt sich auch ohne Entwicklermodus abfragen; der Entwicklermodus gibt BCU-SecurityAccess und Fahrzeugaktionen frei. Aktoren verlangen Bestätigung; Motor ausgeschaltet und Zündung eingeschaltet lassen. Der Modus ist kein zusätzliches Passwort.
 
-BCU-Abfragen liefern Rohdaten. Die Einstellungen sind nach Funktion gruppiert. Ihre Werte bleiben unbestimmt, solange die Bytezuordnung unbekannt ist. Aktornamen und Bitinterpretationen müssen geprüft werden. Der Export enthält Originaldaten und eine übersetzte Textkopie. Nach fehlgeschlagenem SecurityAccess muss ein neuer Versuch ausdrücklich angefordert werden.
+BCU-Abfragen liefern Rohdaten. Die Einstellungen sind nach Funktion gruppiert. Ihre Werte bleiben unbestimmt, solange die Bytezuordnung unbekannt ist. Aktornamen und Bitinterpretationen müssen geprüft werden. Der Export enthält Originaldaten und eine übersetzte Textkopie. Die BCU verbindet sich schreibgeschützt: viele Abfragen antworten auch ohne SecurityAccess, der optional ist und nur auf Anforderung startet. Nach fehlgeschlagenem SecurityAccess muss ein neuer Versuch ausdrücklich angefordert werden.
 
 Konfigurationsexporte verwenden Katalogschema Version 2 mit semantischen `id`-Werten statt Positionsnummern `slot`. Bezeichnungen sind übersetzt und nach Funktion gruppiert; Bytezuordnung und aktuelle Werte bleiben unbestätigt.
 
